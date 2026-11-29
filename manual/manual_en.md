@@ -479,6 +479,22 @@ settings, in PATH and in the install folder
 releases page and offers to point to the program file, and the path is
 remembered.
 
+### Raster on a bent profile
+
+Turn on the section ribbon and choose the drawing layers in the section
+settings. The raster follows distance from the start of the profile and
+elevation. The `.i3dscene` package saves the image and its placement
+through every bend. Viewing requires an Isoliner Scene build that reads
+format 3.
+
+### Radio line of sight in Isoliner Scene
+
+Click the terrain mesh and open **Radio line of sight**. Set the
+transmitter height above ground, the radius and the maximum receiver
+height, then click **Calculate**. Receiver points appear at three
+heights. Green points have line of sight to the transmitter. Red
+points are blocked by triangles in the selected terrain mesh.
+
 ## Spin and video
 
 The spin button walks the camera around the model, and pressing it
@@ -1519,6 +1535,16 @@ The idea comes from the QGIS 3D Studio plugin.
 | **Crown rise at most, m (0 - no limit)** | The limit of the crown rise above the walls. Zero means no limit, and a wide body then gets a high crown. |
 | **Cell, m (0 - from outline size)** | The body grid step. Zero takes about one hundred twenty cells along the long side of the outline. Finer gives a more exact boundary but more faces. |
 | **Bodies from outlines** | Bodies, one per outline, with all outline fields and the fields of volume, area, elevations and crown rise. The bodies are closed, 2.11, 2.12, 2.14 and 2.23 take them. |
+
+## 2.27 Body from a surface
+
+Closes a triangulated surface with vertical walls and a horizontal base. Faces must meet at full edges without overlapping in plan. Disconnected pieces and holes are preserved. X, Y and Z must be in metres.
+
+| Field | What it sets |
+|---|---|
+| **Surface (TIN or triangles with Z)** | Layer of triangular faces with one elevation at each XY position. |
+| **Base elevation, m** | Constant elevation below the entire surface. |
+| **Body from a surface** | Closed shell with volume, plan area and elevations. |
 
 # Typical tasks
 

@@ -7048,6 +7048,22 @@ class ViewerDialog(QDialog):
             item = texmesh.make_item(
                 gl, pv, np.array(fidx, dtype=np.int64), uv, None, img,
                 alpha=1.0, ambient=1.0)
+            if item is not None:
+                from qgis.PyQt.QtCore import QBuffer, QIODevice, Qt
+                png = QBuffer()
+                # Размер стороны, поддерживаемый также браузерной сценой.
+                export_img = img
+                if max(img.width(), img.height()) > 4096:
+                    export_img = img.scaled(
+                        4096, 4096, Qt.AspectRatioMode.KeepAspectRatio,
+                        Qt.TransformationMode.SmoothTransformation)
+                if (png.open(QIODevice.OpenModeFlag.WriteOnly)
+                        and export_img.save(png, "PNG")):
+                    gltf_uv = uv.copy()
+                    gltf_uv[:, 1] = 1.0 - gltf_uv[:, 1]
+                    self._keep_for_export(tr("Разрез"), pv, fidx)
+                    self._export[-1].update(texture_png=bytes(png.data()),
+                                            uv=gltf_uv)
             prof.count("tex", 1)
             return item
         except Exception as e:

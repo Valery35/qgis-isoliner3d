@@ -134,6 +134,7 @@ def build_glb(parts, name="Isoliner3D", georef=None):
         }}
     buf = bytearray()
     views, accessors, meshes, nodes = [], [], [], []
+    images, textures, surface_materials = [], [], []
     # Прозрачность в цвете вершин просмотрщик не смотрит, пока
     # материал объявлен непрозрачным: в glTF за это отвечает
     # alphaMode. Второй материал заводим только если он нужен.
@@ -144,8 +145,10 @@ def build_glb(parts, name="Isoliner3D", georef=None):
         buf.extend(data)
         while len(buf) % 4:
             buf.append(0)
-        views.append({"buffer": 0, "byteOffset": offset,
-                      "byteLength": len(data), "target": target})
+        view = {"buffer": 0, "byteOffset": offset, "byteLength": len(data)}
+        if target is not None:
+            view["target"] = target
+        views.append(view)
         return len(views) - 1
 
     for part in parts:
@@ -203,10 +206,27 @@ def build_glb(parts, name="Isoliner3D", georef=None):
                               "count": len(s), "type": "SCALAR"})
             attrs["_SIZE"] = len(accessors) - 1
 
+        material = 1 if soft else 0
+        png, uv = part.get("texture_png"), part.get("uv")
+        if png and uv is not None and len(uv) == len(pos):
+            ui = add_view(np.asarray(uv, dtype=np.float32).tobytes(),
+                          _ARRAY_BUFFER)
+            accessors.append({"bufferView": ui, "componentType": _FLOAT,
+                              "count": len(pos), "type": "VEC2"})
+            attrs["TEXCOORD_0"] = len(accessors) - 1
+            images.append({"bufferView": add_view(png, None),
+                           "mimeType": "image/png"})
+            textures.append({"source": len(images) - 1, "sampler": 0})
+            material = 2 + len(surface_materials)
+            surface_materials.append({
+                "doubleSided": True, "alphaMode": "BLEND",
+                "pbrMetallicRoughness": {
+                    "baseColorTexture": {"index": len(textures) - 1},
+                    "metallicFactor": 0.0, "roughnessFactor": 1.0}})
         meshes.append({"name": part.get("name", "part"),
                        "primitives": [{"attributes": attrs,
                                        "indices": i_acc,
-                                       "material": 1 if soft else 0,
+                                       "material": material,
                                        "mode": mode}]})
         nodes.append({"mesh": len(meshes) - 1,
                       "name": part.get("name", "part")})
@@ -221,8 +241,11 @@ def build_glb(parts, name="Isoliner3D", georef=None):
         "accessors": accessors,
         "bufferViews": views,
         "buffers": [{"byteLength": len(buf)}],
-        "materials": _materials(need_blend),
+        "materials": _materials(need_blend or bool(images)) + surface_materials,
     }
+    if images:
+        gltf.update(images=images, textures=textures,
+                    samplers=[{"wrapS": 33071, "wrapT": 33071}])
 
     js = _pad(json.dumps(gltf, ensure_ascii=False).encode("utf-8"), b" ")
     bin_chunk = _pad(bytes(buf))

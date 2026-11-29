@@ -4773,6 +4773,36 @@ TRANSLATIONS = {
     # сообщения обёртки.
     'Заполнение тела до объёма': 'Fill a body up to a volume',
     'Тело вдоль выработки': 'Body along a mine working',
+    '2.27 Тело из поверхности': '2.27 Body from a surface',
+    'Тело из поверхности': 'Body from a surface',
+    'Замыкает триангулированную поверхность вертикальными стенками и горизонтальным дном. Грани должны стыковаться целыми рёбрами и не перекрываться в плане. Участки и отверстия поверхности сохраняются. X, Y и Z должны быть в метрах.':
+        'Closes a triangulated surface with vertical walls and a horizontal base. Faces must meet at full edges without overlapping in plan. Disconnected pieces and holes are preserved. X, Y and Z must be in metres.',
+    'Поверхность (TIN или треугольники с Z)': 'Surface (TIN or triangles with Z)',
+    'Слой треугольных граней. На каждой точке плана одна высота.':
+        'Layer of triangular faces with one elevation at each XY position.',
+    'Отметка дна, м': 'Base elevation, m',
+    'Постоянная отметка ниже всей поверхности.':
+        'Constant elevation below the entire surface.',
+    'Замкнутая оболочка с объёмом, площадью в плане и отметками.':
+        'Closed shell with volume, plan area and elevations.',
+    'В поверхности нет треугольников.': 'The surface has no triangles.',
+    'Отметка дна должна быть ниже всех вершин поверхности.':
+        'Base elevation must be below every surface vertex.',
+    'В одной точке плана несколько отметок поверхности.':
+        'Multiple surface elevations at one XY position.',
+    'Есть треугольники без площади в плане.':
+        'Some triangles have no plan area.',
+    'Грани поверхности повторяются или перекрываются по ребру.':
+        'Surface faces are duplicated or overlap at an edge.',
+    'Рёбра поверхности не образуют замкнутые контуры.':
+        'Surface edges do not form closed boundaries.',
+    'Объём тела %.3f м3, площадь в плане %.3f м2.':
+        'Body volume %.3f m3, plan area %.3f m2.',
+    'Нужна система координат в метрах.': 'A coordinate system in metres is required.',
+    'Объект %s: нужна треугольная грань с Z.':
+        'Feature %s must be a triangular face with Z.',
+    'Координаты вершин должны быть конечными числами.':
+        'Vertex coordinates must be finite numbers.',
     'Не удалось открыть слой %s.': 'Could not open layer %s.',
     'В слое нет ни одного треугольника.': 'The layer has no triangles.',
     "glTF (*.glb);;STL (*.stl);;OBJ (*.obj);;Пакет сцены Isoliner3D (*.i3dscene)":

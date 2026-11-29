@@ -49,8 +49,9 @@ import numpy as np
 
 from . import gltf
 
-FORMAT = 2          # наибольший формат, который модуль пишет и читает
+FORMAT = 3          # наибольший формат, который модуль пишет и читает
 FORMAT_POINTS = 2   # с него в пакете бывают точки
+FORMAT_TEXTURES = 3
 EXT = ".i3dscene"
 GLB_NAME = "scene.glb"
 JSON_NAME = "scene.json"
@@ -139,6 +140,8 @@ def pack(parts, state, name="", frame=None, crs="", wkt="",
     glb = gltf.build_glb(parts, name or "Isoliner3D", georef=georef)
     info = describe(parts)
     fmt = FORMAT_POINTS if any(i["kind"] == "points" for i in info) else 1
+    if any(p.get("texture_png") for p in parts):
+        fmt = FORMAT_TEXTURES
     meta = {
         "format": fmt,
         "module": "isoliner3d",
@@ -201,7 +204,7 @@ def state_for_window(meta, frame):
     return state
 
 
-_COMPONENTS = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
+_COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 _DTYPES = {5126: np.float32, 5125: np.uint32}
 
 
@@ -256,5 +259,14 @@ def read_glb(glb):
         if "_SIZE" in prim["attributes"]:
             part["sizes"] = array(prim["attributes"]["_SIZE"]).astype(
                 float)
+        if "TEXCOORD_0" in prim["attributes"] and "images" in doc:
+            mat = doc["materials"][prim["material"]]["pbrMetallicRoughness"]
+            if "baseColorTexture" in mat:
+                tex = doc["textures"][mat["baseColorTexture"]["index"]]
+                image = doc["images"][tex["source"]]
+                view = doc["bufferViews"][image["bufferView"]]
+                off = view.get("byteOffset", 0)
+                part["texture_png"] = binary[off:off + view["byteLength"]]
+                part["uv"] = array(prim["attributes"]["TEXCOORD_0"])
         parts.append(part)
     return parts, extras

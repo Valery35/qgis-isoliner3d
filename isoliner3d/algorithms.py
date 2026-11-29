@@ -7544,8 +7544,7 @@ class SpecAlgorithm(IsolinerAlgorithm):
                     values[k] = self._meshes(src, feedback, geoms)
                 elif p.kind == "mesh":
                     title = self.tr(p.label.split(" (")[0])
-                    v, f = SpecAlgorithm._shell_mesh(
-                        self, src, feedback, title)
+                    v, f = self._shell_mesh(src, feedback, title)
                     values[k] = {"verts": v, "faces": f}
                 else:
                     geoms = self._geoms.setdefault(k, {})
@@ -7967,6 +7966,51 @@ class ContourCrownAlgorithm(SpecAlgorithm):
         return GROUP5_ID
 
 
+class SurfaceToBodyAlgorithm(SpecAlgorithm):
+    """2.27 Тело из поверхности (tools/surface_to_body.py)."""
+
+    SPEC = "surface_to_body"
+
+    def name(self):
+        return "surface_to_body"
+
+    def displayName(self):
+        return self.tr("2.27 Тело из поверхности")
+
+    def groupId(self):
+        return GROUP5_ID
+
+    def _shell_mesh(self, src, feedback, title):
+        from qgis.core import QgsUnitTypes
+
+        crs = src.sourceCrs()
+        if not crs.isValid() or crs.mapUnits() != QgsUnitTypes.DistanceMeters:
+            raise QgsProcessingException(self.tr(
+                "Нужна система координат в метрах."))
+        verts = []
+        for ft in _features_unchecked(src):
+            if feedback.isCanceled():
+                return np.empty((0, 3)), np.empty((0, 3), dtype=np.int64)
+            geom = ft.geometry()
+            parts = list(geom.constParts())
+            if len(parts) == 1 and hasattr(parts[0], "numPatches"):
+                surface = parts[0]
+                parts = [surface.patchN(i) for i in range(surface.numPatches())]
+            for part in parts:
+                ring = getattr(part, "exteriorRing", lambda: None)()
+                if (ring is None or ring.numPoints() != 4 or not ring.is3D()
+                        or part.numInteriorRings() != 0):
+                    raise QgsProcessingException(self.tr(
+                        "Объект %s: нужна треугольная грань с Z.") % ft.id())
+                verts.extend((ring.xAt(k), ring.yAt(k), ring.zAt(k))
+                             for k in range(3))
+        v = np.asarray(verts, dtype=float).reshape(-1, 3)
+        if not np.isfinite(v).all():
+            raise QgsProcessingException(self.tr(
+                "Координаты вершин должны быть конечными числами."))
+        return v, np.arange(len(v), dtype=np.int64).reshape(-1, 3)
+
+
 ALGORITHMS = [
     BedAssembleAlgorithm,
     BedCalculatorAlgorithm,
@@ -8003,4 +8047,5 @@ ALGORITHMS = [
     Density3DAlgorithm,
     BenchReportAlgorithm,
     ContourCrownAlgorithm,
+    SurfaceToBodyAlgorithm,
 ]

@@ -56,6 +56,7 @@ EXPECTED = {
     "Density3DAlgorithm": ("density_3d", "2.25"),
     "BenchReportAlgorithm": ("bench_report", "1.09"),
     "ContourCrownAlgorithm": ("contour_crown", "2.26"),
+    "SurfaceToBodyAlgorithm": ("surface_to_body", "2.27"),
 }
 
 

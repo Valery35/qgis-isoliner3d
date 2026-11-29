@@ -31,6 +31,8 @@ import json
 import math
 import os
 import sys
+import struct
+import zlib
 
 import numpy as np
 
@@ -44,6 +46,7 @@ from isoliner3d import about_info, scene_params, toolbar  # noqa: E402
 from isoliner3d.cleanup import mesh_volume, shell_defects  # noqa: E402
 from isoliner3d.tools import by_name  # noqa: E402
 from isoliner3d.viewer_core import vector_export_parts  # noqa: E402
+from isoliner3d.texmesh import polyline_dists, ribbon_texcoords  # noqa: E402
 
 X0, Y0 = 512345.0, 6401234.0
 CRS = "EPSG:32640"
@@ -406,6 +409,7 @@ def tool_runs(out):
     runs += _density_runs()
     runs += _bench_runs()
     runs += _crown_runs()
+    runs += _surface_body_runs()
     _dump(out, "tool_runs.json", {"runs": runs})
 
 
@@ -578,6 +582,16 @@ def _crown_runs():
     runs.append(_spec_run(tool, vals, {"INPUT": js}, {"INPUT": feed},
                           meta, {"volume_rel": 1e-9}))
     return runs
+
+
+def _surface_body_runs():
+    tool = by_name("surface_to_body")
+    mesh = {"verts": [[435000, 6062000, 100], [435020, 6062000, 104],
+                      [435020, 6062010, 104], [435000, 6062010, 100]],
+            "faces": [[0, 1, 2], [3, 2, 0]]}
+    inputs = {"INPUT": mesh}
+    return [_spec_run(tool, {"BASE": base}, inputs, inputs)
+            for base in (90.0, 100.0)]
 
 
 def _interval_runs():
@@ -812,10 +826,36 @@ def _dump(out, name, data):
         fh.write("\n")
 
 
+def ribbon_scene(out):
+    """Лента из трёх звеньев. Верх красный, низ зелёный."""
+    path = [(-5, 0), (-3, 1), (0, -1), (5, 0)]
+    uv = ribbon_texcoords(polyline_dists(path))
+    uv[:, 1] = 1 - uv[:, 1]
+
+    def chunk(tag, data):
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data)))
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(bytes(
+               [0, 240, 10, 10, 255, 240, 10, 10, 255,
+                0, 10, 240, 10, 255, 10, 240, 10, 255])))
+           + chunk(b"IEND", b""))
+    part = {"name": "Profile", "verts": [(x, y, z) for x, y in path
+                                        for z in (-2, 2)],
+            "faces": [(a, a + 2, a + 3) for a in (0, 2, 4)]
+                     + [(a, a + 3, a + 1) for a in (0, 2, 4)],
+            "uv": uv, "texture_png": png}
+    scene_package.write(os.path.join(out, "scene_ribbon.i3dscene"),
+                        [part], {}, name="Profile")
+
+
 def main(argv):
     out = argv[1] if len(argv) > 1 else os.path.join(ROOT, "fixtures")
     os.makedirs(out, exist_ok=True)
     scene(out)
+    ribbon_scene(out)
     flights(out)
     sweeps(out)
     tool_runs(out)
