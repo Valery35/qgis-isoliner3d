@@ -120,6 +120,20 @@ def test_tool_refuses_without_grade_or_volume():
         raise AssertionError("без содержания или объёма - отказ")
 
 
+def test_top_edge_block_and_zero_recovery():
+    blocks = _blocks([(5.0, {"vol": 40.0, "g": 2.0}),
+                      (10.0, {"vol": 60.0, "g": 2.0})])
+    values = {"GRADE": "g", "HEIGHT": 10.0, "DENSITY": 2.5,
+              "PRICE": 1000.0}
+    out = _run(blocks, ["vol", "g"], RECOVERY=0.0, **values)["OUTPUT"]
+    names = [name for name, _ in out.fields]
+    t, r = names.index("ton"), names.index("revenue")
+    assert [attrs[t] for _, attrs in out.features] == [150.0, 100.0, 250.0]
+    assert [attrs[r] for _, attrs in out.features] == [0.0, 0.0, 0.0]
+    default = _run(blocks, ["vol", "g"], **values)["OUTPUT"]
+    assert default.features[-1][1][r] == 5000.0
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in sorted(globals().items()):

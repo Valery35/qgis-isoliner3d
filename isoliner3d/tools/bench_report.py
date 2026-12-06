@@ -104,13 +104,14 @@ def run(values, report):
         report.warn(N_("Блоков без содержания: %d, они считаются "
                        "вскрышей."), n_nog)
     unit = benches.UNITS[int(values.get("UNIT") or 0)]
+    recovery = values.get("RECOVERY")
     try:
         rows, tot = benches.report(
             lo, hi, vol, g, dens, float(values.get("HEIGHT") or 10.0),
             float(values.get("BASE") or 0.0),
             float(values.get("CUTOFF") or 0.0), unit,
             float(values.get("PRICE") or 0.0),
-            float(values.get("RECOVERY") or 100.0) / 100.0,
+            float(100.0 if recovery is None else recovery) / 100.0,
             float(values.get("MINE_COST") or 0.0),
             float(values.get("PROC_COST") or 0.0))
     except ValueError:
