@@ -211,3 +211,15 @@ Isoliner Scene 0.2.0: в 0.1.0 нет перечитывания пакета.
 | Telegram | пост «Isoliner3D 1.4.13» в @qgis_isolines |
 | Dropbox | сборки в `arhiv\старые_сборки_1.4.13` |
 | Сайт и соцсети | сведений нет |
+
+### Общий выпуск руководств, 13 декабря 2026 года
+
+[Выпуск на GitHub](https://github.com/Valery35/Valery35/releases/tag/manuals-2026-12-13) · [Комплект PDF и HTML](https://github.com/Valery35/Valery35/releases/download/manuals-2026-12-13/InformPP-GIS-Manuals-2026-12-13.zip)
+
+13 вариантов программ, 13 русских и 12 английских руководств. К существующим выпускам добавлены PDF. Файлы программ и номера версий сохранены.
+
+[VK](https://vk.ru/wall-241229428_92) · [Mastodon](https://en.osm.town/@Vaery35/117776469438005681) · [X](https://x.com/Valery35/status/2131928284867052014) · [Facebook](https://www.facebook.com/valery35/posts/pfbid036N3NWN7a7KupTTgXxPSyTRpkXcHL1h4Q2GKUAxy8srP2hiEe1WcFYWXzcY7sCPsjl) · [Telegram](https://t.me/qgis_isolines/272) · [LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7537693988284461057/)
+
+Telegram @rustgis не принял анонс. Бот не входит в канал.
+
+- Isoliner3D 1.7.0 · [PDF RU](https://github.com/Valery35/qgis-isoliner3d/releases/download/1.7.0/Isoliner3D.pdf) · [PDF EN](https://github.com/Valery35/qgis-isoliner3d/releases/download/1.7.0/Isoliner3D_en.pdf)
